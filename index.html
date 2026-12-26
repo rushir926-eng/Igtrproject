@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PASSIFY – Smart Event Pass Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Cinzel:wght@700&family=Orbitron:wght@700&family=Pacifico&family=Archivo+Black&family=Merriweather:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3fb;--card:#fff;--ink:#17132f;--mute:#68647f;--line:#e3e0f2;--p:#6d3df5;--b:#2563eb;--side:#0e0a24}
+body.dark{--bg:#0e0b1f;--card:#19142f;--ink:#f1efff;--mute:#aaa5c6;--line:#302950}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:14px/1.5 Sora,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+aside{position:fixed;inset:0 auto 0 0;width:220px;background:var(--side);color:#fff;padding:24px 14px;z-index:9}
+.logo{font-size:22px;font-weight:800;margin:0 10px 24px;letter-spacing:2px}
+nav a{display:block;color:#bdb6e4;text-decoration:none;padding:10px 12px;border-radius:10px;transition:.2s;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:linear-gradient(90deg,var(--p),var(--b));color:#fff;transform:translateX(4px)}
+main{margin-left:220px;padding:28px;max-width:1300px}
+section{margin-bottom:44px;scroll-margin-top:70px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.2}h2{font-size:21px;margin-bottom:14px}h3{font-size:15px;margin-bottom:10px}
+.note{color:var(--mute);margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 28px #2a1a6b12;min-width:0}
+.stat{transition:.25s}.stat:hover{transform:translateY(-4px)}
+.stat b{display:block;font-size:34px;color:var(--p)}
+form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+label{font-size:12px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.full{grid-column:1/-1}
+button{font:600 13px Sora,sans-serif;border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(90deg,var(--p),var(--b));color:#fff;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+td select{min-width:120px}
+.logoph{width:52px;height:52px;border:2px dashed var(--p);border-radius:12px;display:grid;place-items:center;font-size:10px;color:var(--mute);text-align:center}
+.studio{background:#100c28;color:#f3f0ff;border-radius:24px;padding:22px}
+.studio .card{background:#1c1640;border-color:#33296a;--notch:#1c1640}
+/* Ticket base */
+.t{--notch:inherit;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 112px;min-height:230px;border-radius:14px;overflow:hidden;background:#fff;color:#171327;transition:transform .25s}
+.t:hover{transform:translateY(-4px) rotate(-.4deg)}
+.tm{padding:16px;position:relative;background:repeating-linear-gradient(45deg,transparent 0 7px,#8881 7px 8px)}
+.tm:after{content:"PASSIFY SAMPLE";position:absolute;right:4px;top:48%;font:800 20px Sora;opacity:.07;transform:rotate(-18deg);pointer-events:none}
+.stub{border-left:2px dashed #8887;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:10px;position:relative;overflow-wrap:anywhere}
+.stub:before,.stub:after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--card)}
+.studio .stub:before,.studio .stub:after{background:#1c1640}
+.stub:before{top:-9px}.stub:after{bottom:-9px}
+.t h4{font-size:19px;line-height:1.25;margin:4px 0 8px;overflow-wrap:anywhere}
+.t small{display:block;font-size:10px;opacity:.85;overflow-wrap:anywhere}
+.t .who{font-size:14px;font-weight:700;margin-bottom:4px;overflow-wrap:anywhere}
+.badge{display:inline-block;font:700 10px Sora;padding:2px 8px;border-radius:20px;border:1px solid}
+.qr{width:74px;height:74px;display:grid;grid-template-columns:repeat(9,1fr);background:#fff;padding:5px;border-radius:4px}
+.qr i.on{background:#111}
+/* 1 Minimal */
+.t1{border:1px solid #ddd}.t1 h4{font-weight:400;font-size:23px}
+/* 2 VIP: stub left */
+.t2{grid-template-columns:112px minmax(0,1fr);background:#0c0b09;color:#e9c86b;outline:3px double #c9a34e;outline-offset:-7px}
+.t2 .stub{order:-1;border:0;border-right:2px dashed #c9a34e}.t2 .stub:before,.t2 .stub:after{left:auto;right:-10px}
+.t2 h4{font-family:Cinzel,serif}
+/* 3 Neon */
+.t3{background:linear-gradient(#22d3ee1a 1px,transparent 1px) 0 0/100% 18px,#070a1f;color:#67e8f9;box-shadow:inset 0 0 26px #a855f7;border:1px solid #22d3ee}
+.t3 h4{font-family:Orbitron,monospace;color:#f0abfc;text-shadow:0 0 10px #d946ef}
+/* 4 Cultural: bottom stub */
+.t4,.t6{grid-template-columns:minmax(0,1fr)}
+.t4 .stub,.t6 .stub{border-left:0;border-top:2px dashed #8887;flex-direction:row;justify-content:space-around}
+.t4 .stub:before,.t6 .stub:before{top:-10px;left:-9px}.t4 .stub:after,.t6 .stub:after{top:-10px;bottom:auto;left:auto;right:-9px}
+.t4{background:linear-gradient(135deg,#ff7a18,#e0247a 60%,#6d28d9);color:#fff;border-radius:28px}
+.t4 h4{font:28px/1.4 Pacifico,cursive}
+/* 5 Workshop */
+.t5{border-top:16px solid #1d4ed8;background:#eef4ff;border-radius:4px}.t5 h4{font:20px 'Archivo Black',sans-serif;color:#1d4ed8}
+/* 6 Seminar */
+.t6{background:#f8f3e6;color:#3b2617;text-align:center;border:6px double #7c2d12;border-radius:2px}
+.t6 h4,.t6 .who{font-family:Merriweather,serif}
+/* 7 Gradient */
+.t7{grid-template-columns:112px minmax(0,1fr);background:linear-gradient(120deg,#4f46e5,#9333ea,#0ea5e9);color:#fff;border-radius:26px}
+.t7 .stub{order:-1;border:0;border-right:2px dashed #fff9;background:#ffffff24}.t7 .stub:before,.t7 .stub:after{left:auto;right:-10px}
+.t7 h4{font-weight:800}
+/* 8 Classic */
+.t8{background:#e8c995;color:#3a1c10;font-family:'Courier Prime',monospace;border-radius:0}
+.t8 .stub{background:#b4361f;color:#fff6e5;border-left:5px dotted var(--card)}
+.pick{margin-top:10px}
+.st{border-top:6px solid var(--c)}.st b{font-size:28px;color:var(--c);display:block}
+.sec{height:30px;border-radius:8px;margin-top:10px;background:repeating-radial-gradient(circle at 20% 50%,transparent 0 4px,var(--c) 4px 5px)}
+#msg{color:var(--p);font-weight:600;min-height:21px;margin-top:8px}
+footer{text-align:center;color:var(--mute);border-top:1px solid var(--line);padding-top:22px}
+@media(max-width:800px){
+aside{position:sticky;top:0;width:auto;padding:10px}
+.logo{margin:0 6px 6px;font-size:17px}
+nav{display:flex;overflow-x:auto}nav a:hover{transform:none}
+main{margin:0;padding:14px}.studio{padding:12px}.studio .card{padding:10px}
+}
+@media(max-width:420px){
+.t,.t2,.t7{grid-template-columns:minmax(0,1fr) 92px}.t2,.t7{grid-template-columns:92px minmax(0,1fr)}
+.t4,.t6{grid-template-columns:minmax(0,1fr)}.qr{width:64px;height:64px}
+}
+#actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media print{
+body{background:#fff}body *{visibility:hidden}
+#live,#live *{visibility:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#live{position:absolute;left:0;top:0;width:520px;--card:#fff}
+#live .t{transform:none;break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<aside>
+<div class="logo">PASSIFY</div>
+<nav>
+<a href="#dashboard">Dashboard</a><a href="#create">Create Event</a><a href="#participants">Participants</a><a href="#templates">Pass Templates</a><a href="#preview">Pass Preview</a><a href="#manage">Pass Management</a><a href="#settings">Settings</a>
+</nav>
+</aside>
+<main>
+
+<section id="dashboard">
+<h1>Your campus events, one pass desk</h1>
+<p class="note">Demo prototype with sample data. Changes disappear when you reload.</p>
+<div class="grid" id="stats"></div>
+<div class="grid two" style="margin-top:16px">
+<div class="card"><h3>Recent events and event management</h3><div class="scroll"><table><thead><tr><th>Event</th><th>Date</th><th>Venue</th><th></th></tr></thead><tbody id="events"></tbody></table></div></div>
+<div class="card"><h3>Recent pass designs</h3><div id="recent" class="grid"></div><p style="margin-top:12px"><a href="#templates" style="color:var(--p)">Open the template gallery</a></p></div>
+</div>
+</section>
+
+<section id="create">
+<h2>Create an event</h2>
+<form class="card" id="eventForm">
+<div class="logoph full">Event logo</div>
+<label>Event name<input name="name" required></label>
+<label>College name<input name="college" required></label>
+<label>Event date<input type="date" name="date" required></label>
+<label>Event time<input type="time" name="time" required></label>
+<label>Venue<input name="venue" required></label>
+<label>Organizer name<input name="org" required></label>
+<label>Contact details<input name="contact" required></label>
+<label>Event category<select name="cat"><option>Technical</option><option>Cultural</option><option>Workshop</option><option>Seminar</option><option>College Fest</option></select></label>
+<label>Maximum participants<input type="number" name="max" min="1" value="200" required></label>
+<label class="full">Event description<textarea name="desc" rows="2"></textarea></label>
+<button class="full">Add demo event</button>
+</form>
+</section>
+
+<section id="participants">
+<h2>Participants</h2>
+<form class="card" id="regForm">
+<label>Full name<input name="name" required></label>
+<label>Student ID / roll number<input name="roll" required></label>
+<label>Email<input type="email" name="email" required></label>
+<label>Phone number<input type="tel" name="phone" pattern="[0-9+ \-]{7,15}" required></label>
+<label>Department<input name="dept" required></label>
+<label>Pass category<select name="pass"><option>General</option><option>VIP</option><option>Speaker</option><option>Volunteer</option></select></label>
+<button class="full">Add participant and preview pass</button>
+</form>
+<p id="msg" role="status"></p>
+<div class="card"><label>Search participants<input id="search" placeholder="Name, roll number or pass ID"></label>
+<div class="scroll"><table><thead><tr><th>Pass ID</th><th>Name</th><th>Department</th><th>Category</th><th>Status</th></tr></thead><tbody id="people"></tbody></table></div></div>
+</section>
+
+<section id="templates" class="studio">
+<h2>Pass template studio</h2>
+<p>Choose one of eight designs. The square patterns are decorative placeholders, not scannable QR codes.</p><br>
+<div class="grid two" id="gallery"></div>
+</section>
+
+<section id="preview">
+<h2>Pass preview</h2>
+<div class="card" style="max-width:560px">
+<label>Participant<select id="who"></select></label><br>
+<label>Template<select id="tpl"></select></label><br>
+<div id="live"></div>
+<div id="actions"><button type="button" id="dl">Download PNG</button><button type="button" id="pr">Print pass</button><button type="button" id="wa">Share on WhatsApp</button></div>
+<p id="shareMsg" role="status" class="note"></p>
+<p class="note" style="margin:12px 0 0">Visual design only. The watermark, pattern and ID do not prevent copying or verify entry.</p>
+</div>
+</section>
+
+<section id="manage">
+<h2>Pass management</h2>
+<p class="note">Change a status in the participants table to update these counts.</p>
+<div class="grid" id="status"></div>
+</section>
+
+<section id="settings">
+<h2>Settings</h2>
+<div class="card grid">
+<button id="theme" type="button">Switch light / dark theme</button>
+<label>Accent colour<input type="color" id="accent" value="#6d3df5" style="height:40px"></label>
+<p class="note">No login, database or verification service is connected.</p>
+</div>
+</section>
+
+<footer><b>PASSIFY – Smart Event Pass Management</b><br>Create. Customize. Connect.<br>Designed for the next generation of college events.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const names=['Minimal White','Black and Gold VIP','Neon Tech Fest','College Cultural Fest','Professional Workshop','Academic Seminar','Gradient Modern','Classic Tear-Off'];
+const ev=(name,date,time,venue,cat,max=300)=>({name,date,time,venue,cat,max,college:'Sample Institute of Technology',org:'Student Council',contact:'events@example.edu',desc:'Sample event'});
+const events=[ev('TechNova 2027','2027-02-12','10:00','Main Auditorium','Technical'),ev('Rang Utsav','2027-03-05','17:30','Open Air Theatre','Cultural'),ev('Design Sprint Lab','2027-03-20','09:30','Seminar Hall B','Workshop',60)];
+let current=events[0];
+const people=[['Aarav Shah','General'],['Diya Patel','VIP'],['Kabir Mehta','General'],['Ananya Iyer','Volunteer'],['Rohan Desai','General'],['Meera Nair','Speaker'],['Ishaan Joshi','VIP'],['Sara Khan','General']]
+.map(([name,pass],i)=>({name,pass,id:'PASS-2027-'+String(i+1).padStart(4,'0'),roll:'CS27'+(101+i),dept:['Computer','IT','Design','Electronics'][i%4],status:['VALID','VALID','USED','VALID','EXPIRED','VALID','CANCELLED','USED'][i],e:events[i%3]}));
+const colors={VALID:'#16a34a',USED:'#2563eb',EXPIRED:'#d97706',CANCELLED:'#dc2626'};
+
+function qr(id){let s=0;for(const c of id)s=(s*31+c.charCodeAt(0))%99991;
+let h='';for(let i=0;i<81;i++){s=(s*75+74)%65537;h+=`<i class="${s&4?'on':''}"></i>`}
+return `<div class="qr" aria-label="Decorative QR-style placeholder">${h}</div>`}
+function ticket(p,n){const e=p.e;return `<article class="t t${n}"><div class="tm"><small>${esc(e.college)}</small><h4>${esc(e.name)}</h4>
+<div class="who">${esc(p.name)}</div><small>${esc(e.date)}, ${esc(e.time)}</small><small>${esc(e.venue)}</small><small>${esc(e.cat)} event, ${esc(p.pass)} pass</small>
+<small>Organizer: ${esc(e.org)} (${esc(e.contact)})</small><br><span class="badge">${p.status}</span></div>
+<div class="stub">${qr(p.id)}<b>${p.id}</b><span>${esc(p.pass)}<br>Entry stub</span></div></article>`}
+
+function preview(){$('#live').innerHTML=ticket(people[$('#who').value],+$('#tpl').value)}
+function render(){
+const stats={'Total events':events.length,'Total participants':people.length,'Passes issued (sample)':people.length,'VIP passes':people.filter(p=>p.pass=='VIP').length};
+$('#stats').innerHTML=Object.entries(stats).map(([k,v])=>`<div class="card stat"><b>${v}</b>${k}</div>`).join('');
+$('#events').innerHTML=events.map((e,i)=>`<tr><td>${esc(e.name)}<br><small>${e===current?'Accepting registrations':esc(e.cat)}</small></td><td>${esc(e.date)}</td><td>${esc(e.venue)}</td><td><button type="button" data-ev="${i}">Select</button></td></tr>`).join('');
+const q=$('#search').value.toLowerCase();
+$('#people').innerHTML=people.map((p,i)=>(p.name+p.roll+p.id).toLowerCase().includes(q)?`<tr><td>${p.id}</td><td>${esc(p.name)}<br><small>${esc(p.roll)}</small></td><td>${esc(p.dept)}</td><td>${p.pass}</td><td><select data-p="${i}" aria-label="Status of ${p.id}">${Object.keys(colors).map(s=>`<option ${s==p.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`:'').join('')||'<tr><td colspan="5">No match. Try another name or ID.</td></tr>';
+$('#status').innerHTML=Object.entries(colors).map(([s,c])=>{const l=people.filter(p=>p.status==s);return `<div class="card st" style="--c:${c}"><b>${s}</b>${l.length} passes<br><small>${l[0]?'e.g. '+l[0].id:'None yet'}</small><div class="sec"></div></div>`}).join('');
+const w=$('#who').value||0;
+$('#who').innerHTML=people.map((p,i)=>`<option value="${i}">${esc(p.name)}, ${p.id}</option>`).join('');
+$('#who').value=w;preview()}
+
+$('#tpl').innerHTML=names.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+$('#gallery').innerHTML=names.map((n,i)=>`<div class="card"><h3>${n}</h3>${ticket(people[i],i+1)}<button type="button" class="pick" data-t="${i+1}">Use this design</button></div>`).join('');
+$('#recent').innerHTML=[2,3,7].map(n=>`<button type="button" data-t="${n}">${names[n-1]}</button>`).join('');
+
+document.addEventListener('click',e=>{const d=e.target.dataset;
+if(d.t){$('#tpl').value=d.t;preview();$('#preview').scrollIntoView()}
+if(d.ev){current=events[d.ev];render();$('#msg').textContent='Registering for '+current.name}});
+document.addEventListener('change',e=>{if(e.target.dataset.p){people[e.target.dataset.p].status=e.target.value;render()}});
+$('#eventForm').onsubmit=e=>{e.preventDefault();current=Object.fromEntries(new FormData(e.target));events.push(current);e.target.reset();render();$('#msg').textContent='Added '+current.name+'. Register a participant below.';$('#participants').scrollIntoView()};
+$('#regForm').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+if(people.filter(p=>p.e===current).length>=current.max){$('#msg').textContent=current.name+' is full. Select another event.';return}
+if(people.some(p=>p.e===current&&p.roll.toLowerCase()==f.roll.toLowerCase())){$('#msg').textContent='That roll number is already registered for this event.';return}
+people.push({...f,id:'PASS-2027-'+String(people.length+1).padStart(4,'0'),status:'VALID',e:current});e.target.reset();render();$('#who').value=people.length-1;preview();$('#msg').textContent='Added a demo pass for '+f.name+'.';$('#preview').scrollIntoView()};
+$('#search').oninput=render;$('#who').onchange=$('#tpl').onchange=preview;
+$('#theme').onclick=()=>document.body.classList.toggle('dark');
+$('#accent').oninput=e=>document.documentElement.style.setProperty('--p',e.target.value);
+const skins=[['#ffffff','#171327','#6d3df5'],['#0c0b09','#e9c86b','#c9a34e'],['#070a1f','#67e8f9','#f0abfc'],['#c2246f','#ffffff','#ffd166'],['#eef4ff','#171327','#1d4ed8'],['#f8f3e6','#3b2617','#7c2d12'],['#5b3fe0','#ffffff','#bae6fd'],['#e8c995','#3a1c10','#b4361f']];
+const fonts=['sans-serif','serif','monospace','cursive','sans-serif','serif','sans-serif','monospace'];
+const chosen=()=>people[$('#who').value];
+const fileName=()=>chosen().id+'.png';
+function draw(){
+const p=chosen(),e=p.e,n=$('#tpl').value-1,[bg,ink,ac]=skins[n],c=document.createElement('canvas'),x=c.getContext('2d');
+c.width=1200;c.height=600;x.fillStyle=bg;x.fillRect(0,0,1200,600);
+x.fillStyle=ac;x.fillRect(0,0,1200,18);
+x.strokeStyle=ac;x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(850,18);x.lineTo(850,600);x.stroke();
+const line=(t,y,size,col=ink,w='400')=>{x.fillStyle=col;x.font=`${w} ${size}px ${fonts[n]}`;x.fillText(t,50,y,760)};
+line(e.college,75,26);line(e.name,150,58,ac,'700');line(p.name,230,40,ink,'700');
+line(e.date+', '+e.time,290,28);line(e.venue,335,28);line(e.cat+' event, '+p.pass+' pass',380,28);
+line('Organizer: '+e.org,425,24);line(e.contact,460,24);line('Status: '+p.status,525,30,ac,'700');
+line('PASSIFY SAMPLE, visual demo only',570,20);
+x.fillStyle='#fff';x.fillRect(915,120,220,220);x.fillStyle='#111';
+document.querySelectorAll('#live .qr i').forEach((q,i)=>{if(q.className)x.fillRect(930+i%9*21,135+Math.floor(i/9)*21,21,21)});
+x.fillStyle=ink;x.textAlign='center';x.font='700 30px monospace';x.fillText(p.id,1025,400,310);
+x.font='24px sans-serif';x.fillText(p.pass+' entry stub',1025,450,310);
+return c.toDataURL('image/png')}
+function save(){const a=document.createElement('a');a.href=draw();a.download=fileName();document.body.append(a);a.click();a.remove()}
+function file(){const bin=atob(draw().split(',')[1]);return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],fileName(),{type:'image/png'})}
+$('#dl').onclick=()=>{save();$('#shareMsg').textContent='Download started: '+fileName()};
+$('#pr').onclick=()=>window.print();
+$('#wa').onclick=async()=>{
+const p=chosen(),text=`${p.e.name} sample pass\n${p.name}\n${p.id}\n${p.e.date}, ${p.e.time}, ${p.e.venue}`,f=file();
+if(navigator.canShare&&navigator.canShare({files:[f]})){
+try{await navigator.share({files:[f],text});return}catch(err){if(err.name=='AbortError')return}}
+let num=(p.phone||'').replace(/\D/g,'');if(num.length==10)num='91'+num;
+save();window.open('https://wa.me/'+num+'?text='+encodeURIComponent(text),'_blank');
+$('#shareMsg').textContent='Attach the downloaded '+fileName()+' in the WhatsApp chat.'};
+render();
+</script>
+</body>
+</html>
